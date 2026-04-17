@@ -1,0 +1,26 @@
+{
+    "model_name": "MLP Addiction Classifier",
+    "version": "1.0",
+    "training_date": "2025-12-12 18:58:37",
+    "best_params": {
+        "activation": "tanh",
+        "alpha": 0.001,
+        "hidden_layer_sizes": [
+            256,
+            128
+        ],
+        "learning_rate_init": 0.001,
+        "max_iter": 500
+    },
+    "metrics": {
+        "train_accuracy": 0.9988125,
+        "test_accuracy": 0.9895,
+        "test_f1": 0.9894790308386605,
+        "test_precision": 0.9895164100937309,
+        "test_recall": 0.9895
+    },
+    "file_paths": {
+        "model": "C:\\Users\\Mohammad Huzaifa\\Documents\\phone addiction prediction\\models\\mlp_addiction_classifier.pkl",
+        "pipeline": "C:\\Users\\Mohammad Huzaifa\\Documents\\phone addiction prediction\\models\\preprocessing_pipeline.pkl"
+    }
+}

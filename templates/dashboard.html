@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard — PhoneGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Dashboard</div>
+  <div class="page-subtitle">Your digital wellness overview</div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-label">Total Assessments</div>
+    <div class="metric-value">{{ history|length }}</div>
+    <div class="metric-sub">All time</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Latest Result</div>
+    <div class="metric-value" style="font-size:22px;margin-top:4px">
+      {% if history %}
+        {% set latest = history[0] %}
+        <span class="badge badge-{{ latest[0]|lower }}">{{ latest[0] }} Risk</span>
+      {% else %}
+        <span style="color:var(--muted);font-size:16px">No data yet</span>
+      {% endif %}
+    </div>
+    <div class="metric-sub">Most recent assessment</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Avg Screen Time</div>
+    <div class="metric-value">
+      {% if history %}
+        {{ "%.1f"|format(history|map(attribute=2)|sum / history|length) }}h
+      {% else %}—{% endif %}
+    </div>
+    <div class="metric-sub">Across all sessions</div>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
+  <a href="/assessment" class="card" style="text-decoration:none;display:flex;align-items:center;gap:16px;transition:border-color 0.2s" onmouseover="this.style.borderColor='rgba(139,92,246,0.45)'" onmouseout="this.style.borderColor='rgba(139,92,246,0.18)'">
+    <div style="width:44px;height:44px;border-radius:10px;background:rgba(124,58,237,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#a855f7" stroke-width="1.8">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+    </div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:600">New Assessment</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">Analyze your current usage</div>
+    </div>
+  </a>
+  <a href="/chat" class="card" style="text-decoration:none;display:flex;align-items:center;gap:16px;transition:border-color 0.2s" onmouseover="this.style.borderColor='rgba(139,92,246,0.45)'" onmouseout="this.style.borderColor='rgba(139,92,246,0.18)'">
+    <div style="width:44px;height:44px;border-radius:10px;background:rgba(232,121,249,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#e879f9" stroke-width="1.8">
+        <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+      </svg>
+    </div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:600">AI Coach Chat</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">Talk to your wellness coach</div>
+    </div>
+  </a>
+</div>
+
+<!-- HISTORY TABLE -->
+<div class="card">
+  <div class="card-title">Assessment History</div>
+  {% if history %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Result</th>
+        <th>Confidence</th>
+        <th>Screen Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in history %}
+      <tr>
+        <td style="color:var(--muted);font-size:13px">{{ row[3].strftime('%Y-%m-%d %H:%M') if row[3] else '—' }}</td>
+        <td><span class="badge badge-{{ row[0]|lower }}">{{ row[0] }}</span></td>
+        <td>{{ "%.0f"|format(row[1]*100) }}%</td>
+        <td>{{ row[2] }}h</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center;padding:40px 0;color:var(--muted)">
+    <div style="font-size:32px;margin-bottom:10px">📊</div>
+    <div style="font-size:14px">No assessments yet.</div>
+    <a href="/assessment" style="display:inline-block;margin-top:14px" class="btn btn-primary">Take First Assessment</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

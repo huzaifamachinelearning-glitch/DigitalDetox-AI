@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% set active_page = "recovery" %}
+
+{% block title %}Recovery Plan — PhoneGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">AI Recovery Plan</div>
+  <div class="page-subtitle">Personalized 7-day digital wellness plan powered by Gemini</div>
+</div>
+
+{% if not session_has_assessment %}
+<div class="card" style="text-align:center;padding:60px 24px">
+  <div style="font-size:44px;margin-bottom:14px">📋</div>
+  <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">No Assessment Found</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:24px">Complete an assessment first to generate your personalized recovery plan.</div>
+  <a href="/assessment" class="btn btn-primary">Take Assessment →</a>
+</div>
+{% else %}
+
+<div style="display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start">
+
+  <!-- LEFT: Controls -->
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Your Profile</div>
+      <div style="font-size:13px;color:var(--muted);line-height:2">
+        <div>Risk Level: <span class="badge badge-{{ prediction|lower }}" style="margin-left:4px">{{ prediction }}</span></div>
+        <div>Screen Time: <strong style="color:var(--text)">{{ user_data.get('daily_total_screen_time_hours','—') }}h/day</strong></div>
+        <div>App Unlocks: <strong style="color:var(--text)">{{ user_data.get('app_unlocks_count','—') }}/day</strong></div>
+        <div>Social Media: <strong style="color:var(--text)">{{ user_data.get('social_media_usage_hours','—') }}h/day</strong></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px" onclick="generatePlan()" id="gen-btn">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      </svg>
+      Generate 7-Day Plan
+    </button>
+
+    <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="downloadPlan()" id="dl-btn" style="display:none">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+      </svg>
+      Download Plan
+    </button>
+
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:11px;color:var(--muted);line-height:1.8">
+        <div style="color:var(--purple3);font-weight:600;margin-bottom:6px;font-size:12px">Powered by</div>
+        <div>🤖 Google Gemini API</div>
+        <div>🔗 LangChain (coming soon)</div>
+        <div>⏱ ~10–15 sec generation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Plan output -->
+  <div class="card" id="plan-card">
+    <div id="plan-placeholder" style="text-align:center;padding:50px 20px;color:var(--muted)">
+      <div style="font-size:36px;margin-bottom:12px">✨</div>
+      <div style="font-size:14px">Click <strong style="color:var(--text)">"Generate 7-Day Plan"</strong> to create your personalized recovery plan.</div>
+    </div>
+
+    <div id="plan-loading" style="display:none;text-align:center;padding:50px 20px">
+      <div style="display:inline-block;width:40px;height:40px;border:3px solid rgba(124,58,237,0.2);border-top-color:var(--purple2);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px"></div>
+      <div style="font-size:14px;color:var(--muted)">Gemini is crafting your plan...</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">This takes about 10–15 seconds</div>
+    </div>
+
+    <div id="plan-content" style="display:none">
+      <div id="plan-text" style="font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap"></div>
+    </div>
+
+    <div id="plan-error" style="display:none" class="alert alert-error"></div>
+  </div>
+
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let planText = '';
+
+function generatePlan() {
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  document.getElementById('plan-placeholder').style.display = 'none';
+  document.getElementById('plan-loading').style.display = 'block';
+  document.getElementById('plan-content').style.display = 'none';
+  document.getElementById('plan-error').style.display = 'none';
+
+  fetch('/generate_plan', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('plan-loading').style.display = 'none';
+      if (data.error) {
+        document.getElementById('plan-error').textContent = '❌ ' + data.error;
+        document.getElementById('plan-error').style.display = 'block';
+      } else {
+        planText = data.plan;
+        document.getElementById('plan-text').textContent = data.plan;
+        document.getElementById('plan-content').style.display = 'block';
+        document.getElementById('dl-btn').style.display = 'flex';
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Regenerate Plan';
+    })
+    .catch(err => {
+      document.getElementById('plan-loading').style.display = 'none';
+      document.getElementById('plan-error').textContent = '❌ Network error. Please try again.';
+      document.getElementById('plan-error').style.display = 'block';
+      btn.disabled = false;
+    });
+}
+
+function downloadPlan() {
+  const blob = new Blob([planText], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'recovery_plan_7days.txt';
+  a.click();
+}
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+{% endblock %}
