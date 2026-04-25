@@ -110,9 +110,7 @@
       <!-- Probability bars -->
       <div id="prob-bars"></div>
 
-      <a href="/recovery" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px">
-        Generate Recovery Plan →
-      </a>
+      <div id="recovery-btn-wrap" style="margin-top:16px"></div>
     </div>
 
     <!-- Placeholder — result aane se pehle -->
@@ -219,6 +217,23 @@ function analyzeAddiction() {
     document.getElementById('result-placeholder').style.display = 'none';
     document.getElementById('error-box').style.display = 'none';
     document.getElementById('result-card').style.display = 'block';
+    // Low risk pe recovery plan mat dikhao
+const recWrap = document.getElementById('recovery-btn-wrap');
+if (data.prediction !== 'Low') {
+    recWrap.innerHTML = `
+        <a href="/recovery" class="btn btn-primary" 
+           style="width:100%;justify-content:center">
+           Generate Recovery Plan →
+        </a>`;
+} else {
+    recWrap.innerHTML = `
+        <div style="text-align:center;padding:12px;
+             background:rgba(52,211,153,0.1);
+             border:1px solid rgba(52,211,153,0.25);
+             border-radius:9px;color:#34d399;font-size:13px">
+            ✅ Your habits look healthy! Keep it up!
+        </div>`;
+}
   })
   .catch(err => {
     btn.disabled = false;

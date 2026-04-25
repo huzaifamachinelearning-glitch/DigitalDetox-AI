@@ -192,10 +192,28 @@ def assessment():
 def recovery():
     if "user_id" not in session:
         return redirect(url_for("login"))
+
+    # Session mein hai to use karo
+    # Nahi hai to DB se latest load karo
+    prediction = session.get("latest_prediction")
+    user_data  = session.get("latest_user_data")
+
+    if not prediction:
+        # DB se latest assessment lo
+        history = db.get_user_history(session["user_id"], limit=1)
+        if history:
+            latest = history[0]
+            prediction = latest[0]
+            user_data  = {
+                "daily_total_screen_time_hours": latest[2],
+                "app_unlocks_count": 0,
+                "social_media_usage_hours": 0,
+            }
+
     return render_template("recovery.html",
-        session_has_assessment="latest_prediction" in session,
-        prediction=session.get("latest_prediction", ""),
-        user_data=session.get("latest_user_data", {}),
+        session_has_assessment=bool(prediction),
+        prediction=prediction or "",
+        user_data=user_data or {},
         username=session.get("username", ""))
 
 
