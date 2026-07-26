@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% set active_page = "progress" %}
+
+{% block title %}My Progress — DigitalDetox AI{% endblock %}
+
+{% block extra_css %}
+<style>
+  .progress-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Streak fire animation */
+  .streak-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 56px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  /* Goal progress ring */
+  .goal-ring-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 16px;
+  }
+  .goal-ring-wrap svg { transform: rotate(-90deg); }
+  .goal-ring-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  /* Calendar heatmap */
+  .heatmap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .heatmap-day {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: default;
+    transition: transform 0.15s;
+  }
+  .heatmap-day:hover { transform: scale(1.15); }
+  .heatmap-day.met {
+    background: rgba(52,211,153,0.2);
+    border-color: rgba(52,211,153,0.4);
+    color: #34d399;
+  }
+  .heatmap-day.missed {
+    background: rgba(248,113,113,0.1);
+    border-color: rgba(248,113,113,0.2);
+    color: #f87171;
+  }
+
+  /* Check-in input */
+  .checkin-wrap {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    align-items: center;
+  }
+  .checkin-input {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .checkin-input:focus { border-color: var(--purple2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">My Progress</div>
+  <div class="page-subtitle">Track your goals and maintain your streak</div>
+</div>
+
+<div class="progress-grid">
+
+  <!-- LEFT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- STREAK CARD -->
+    <div class="card" style="text-align:center;padding:28px 24px">
+      <div style="font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Current Streak</div>
+      <div class="streak-count">{{ streak }}🔥</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">
+        {% if streak == 0 %}
+          Start your streak today!
+        {% elif streak == 1 %}
+          1 day — great start!
+        {% elif streak < 7 %}
+          {{ streak }} days — keep going!
+        {% else %}
+          {{ streak }} days — you're on fire!
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- GOAL CARD -->
+    <div class="card">
+      <div class="card-title">Weekly Goal</div>
+
+      {% if goal %}
+      <!-- Goal set hai — ring dikhao -->
+      {% set target = goal[1] %}
+      {% set latest_st = history[0][2] if history else target %}
+      {% set pct = [((target / latest_st) * 100), 100]|min if latest_st > 0 else 0 %}
+      {% set circumference = 339.3 %}
+      {% set offset = circumference * (1 - pct/100) %}
+
+      <div class="goal-ring-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <!-- Background ring -->
+          <circle cx="70" cy="70" r="54"
+            fill="none" stroke="rgba(139,92,246,0.12)"
+            stroke-width="10"/>
+          <!-- Progress ring -->
+          <circle cx="70" cy="70" r="54"
+            fill="none"
+            stroke="url(#ringGrad)"
+            stroke-width="10"
+            stroke-linecap="round"
+            stroke-dasharray="{{ circumference }}"
+            stroke-dashoffset="{{ offset }}"/>
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#7c3aed"/>
+              <stop offset="100%" style="stop-color:#e879f9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="goal-ring-center">
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--text)">
+            {{ "%.0f"|format(pct) }}%
+          </div>
+          <div style="font-size:10px;color:var(--muted)">of goal</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:16px">
+        Target: <strong style="color:var(--text)">{{ target }}h</strong> screen time/day
+        {% if history %}
+        · Latest: <strong style="color:var(--text)">{{ latest_st }}h</strong>
+        {% endif %}
+      </div>
+
+      <button onclick="showGoalForm()" class="btn btn-outline" style="width:100%;justify-content:center;font-size:13px">
+        Update Goal
+      </button>
+
+      {% else %}
+      <!-- Goal set nahi hai -->
+      <div style="text-align:center;padding:20px 0;color:var(--muted);font-size:13px;margin-bottom:16px">
+        No goal set yet.<br>Set a daily screen time target!
+      </div>
+      {% endif %}
+
+      <!-- Goal form -->
+      <div id="goal-form" style="margin-top:16px;{% if goal %}display:none{% endif %}">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">
+          Daily Screen Time Target (hours)
+        </label>
+        <div style="display:flex;gap:10px">
+          <input type="number" id="goal-input" class="checkin-input"
+                 placeholder="e.g. 4" min="0.5" max="24" step="0.5"
+                 value="{{ goal[1] if goal else '' }}">
+          <button onclick="setGoal()" class="btn btn-primary" style="padding:10px 16px;white-space:nowrap">
+            Set Goal
+          </button>
+        </div>
+        <div id="goal-msg" style="font-size:12px;margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- DAILY CHECK-IN -->
+    <div class="card">
+      <div class="card-title">Daily Check-in</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:4px">
+        Enter today's actual screen time:
+      </div>
+      <div class="checkin-wrap">
+        <input type="number" id="checkin-input" class="checkin-input"
+               placeholder="e.g. 5.5" min="0" max="24" step="0.5">
+        <button onclick="doCheckin()" class="btn btn-primary" style="padding:10px 16px;white-space:nowrap">
+          Check In
+        </button>
+      </div>
+      <div id="checkin-msg" style="font-size:13px;margin-top:10px"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- HEATMAP -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div class="card-title" style="margin-bottom:0">30-Day Activity</div>
+        <div style="display:flex;gap:12px;font-size:11px;color:var(--muted)">
+          <span>🟢 Goal met</span>
+          <span>🔴 Missed</span>
+          <span>⬜ No data</span>
+        </div>
+      </div>
+
+      <div class="heatmap">
+        {% if streak_data %}
+          {% set dates_dict = {} %}
+          {% for row in streak_data %}
+            {% set _ = dates_dict.update({row[0].strftime('%Y-%m-%d'): row[2]}) %}
+          {% endfor %}
+
+          {% for row in streak_data|sort(attribute=0) %}
+          <div class="heatmap-day {{ 'met' if row[2] else 'missed' }}"
+               title="{{ row[0].strftime('%d %b') }} — {{ 'Goal met ✅' if row[2] else 'Missed ❌' }}">
+            {{ row[0].strftime('%d') }}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="color:var(--muted);font-size:13px;padding:20px 0">
+            No check-ins yet. Start your daily check-in!
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RECENT ASSESSMENTS -->
+    <div class="card">
+      <div class="card-title">Recent Assessments</div>
+      {% if history %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Risk Level</th>
+            <th>Screen Time</th>
+            <th>vs Goal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history %}
+          <tr>
+            <td style="color:var(--muted);font-size:13px">
+              {{ row[3].strftime('%d %b %Y') if row[3] else '—' }}
+            </td>
+            <td><span class="badge badge-{{ row[0]|lower }}">{{ row[0] }}</span></td>
+            <td style="font-size:13px;font-weight:500">{{ row[2] }}h</td>
+            <td style="font-size:13px">
+              {% if goal %}
+                {% if row[2] <= goal[1] %}
+                  <span style="color:#34d399">✅ Under goal</span>
+                {% else %}
+                  <span style="color:#f87171">❌ +{{ "%.1f"|format(row[2] - goal[1]) }}h over</span>
+                {% endif %}
+              {% else %}
+                <span style="color:var(--muted)">No goal set</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:30px;color:var(--muted);font-size:13px">
+        No assessments yet.
+        <a href="/assessment" style="color:var(--purple3)">Take one now →</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showGoalForm() {
+  const form = document.getElementById('goal-form');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function setGoal() {
+  const target = document.getElementById('goal-input').value;
+  const msg    = document.getElementById('goal-msg');
+
+  if (!target || target <= 0) {
+    msg.style.color = '#f87171';
+    msg.textContent = 'Please enter a valid target!';
+    return;
+  }
+
+  fetch('/set_goal', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target_hours: parseFloat(target) })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      msg.style.color = '#34d399';
+      msg.textContent = `✅ Goal set: ${target}h/day`;
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      msg.style.color = '#f87171';
+      msg.textContent = '❌ Error: ' + data.error;
+    }
+  });
+}
+
+function doCheckin() {
+  const screen_time = document.getElementById('checkin-input').value;
+  const msg         = document.getElementById('checkin-msg');
+
+  if (!screen_time || screen_time < 0) {
+    msg.style.color = '#f87171';
+    msg.textContent = 'Please enter valid screen time!';
+    return;
+  }
+
+  fetch('/checkin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ screen_time: parseFloat(screen_time) })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      if (data.goal_met) {
+        msg.style.color = '#34d399';
+        msg.textContent = `🎉 Goal met! Streak: ${data.streak} days 🔥`;
+      } else {
+        msg.style.color = '#fbbf24';
+        msg.textContent = `📝 Checked in. Keep trying! Streak: ${data.streak} days`;
+      }
+      setTimeout(() => location.reload(), 1500);
+    }
+  });
+}
+</script>
+{% endblock %}

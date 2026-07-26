@@ -444,7 +444,63 @@ def chat():
  
     except Exception as e:
         return jsonify({"error": str(e)}), 500
- 
+
+
+ # ----------------------------------------
+# GOAL + STREAK ROUTES
+# ----------------------------------------
+
+@app.route("/progress")
+def progress():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    
+    goal        = db.get_active_goal(session["user_id"])
+    streak_data = db.get_streak_data(session["user_id"])
+    streak      = db.get_current_streak(session["user_id"])
+    history     = db.get_user_history(session["user_id"], limit=7)
+
+    return render_template("progress.html",
+        username    = session.get("username", ""),
+        goal        = goal,
+        streak_data = streak_data,
+        streak      = streak,
+        history     = history)
+
+
+@app.route("/set_goal", methods=["POST"])
+def set_goal():
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    target = request.json.get("target_hours")
+    if not target:
+        return jsonify({"error": "Target required"}), 400
+
+    db.set_goal(session["user_id"], float(target))
+    return jsonify({"success": True, "target": target})
+
+
+@app.route("/checkin", methods=["POST"])
+def checkin():
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    screen_time = float(request.json.get("screen_time", 0))
+    goal        = db.get_active_goal(session["user_id"])
+    goal_met    = False
+
+    if goal:
+        goal_met = screen_time <= goal[1]
+
+    db.save_checkin(session["user_id"], screen_time, goal_met)
+    streak = db.get_current_streak(session["user_id"])
+
+    return jsonify({
+        "success":  True,
+        "goal_met": goal_met,
+        "streak":   streak
+    })
 
 
 # ============================================

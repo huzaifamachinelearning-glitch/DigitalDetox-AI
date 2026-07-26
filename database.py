@@ -111,6 +111,31 @@ class Database:
             )
         """)
 
+        # Goals table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS goals (
+                goal_id      SERIAL PRIMARY KEY,
+                user_id      INTEGER REFERENCES users(user_id),
+                target_hours REAL NOT NULL,
+                created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                is_active    BOOLEAN DEFAULT TRUE
+            )
+        """)
+
+        # Streaks table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS streaks (
+                streak_id    SERIAL PRIMARY KEY,
+                user_id      INTEGER REFERENCES users(user_id),
+                checkin_date DATE NOT NULL,
+                screen_time  REAL,
+                goal_met     BOOLEAN DEFAULT FALSE,
+                UNIQUE(user_id, checkin_date)
+            )
+        """)
+
+        conn.commit()  # ← ye pehle se hai
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -263,6 +288,118 @@ class Database:
         conn.close()
 
         return list(reversed(results))
+
+    # ----------------------------------------
+    # GOAL FUNCTIONS
+    # ----------------------------------------
+    def set_goal(self, user_id, target_hours):
+        """User ka goal set karo"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        # Purana goal deactivate karo
+        cursor.execute("""
+            UPDATE goals SET is_active = FALSE
+            WHERE user_id = %s
+        """, (user_id,))
+
+        # Naya goal set karo
+        cursor.execute("""
+            INSERT INTO goals (user_id, target_hours)
+            VALUES (%s, %s)
+            RETURNING goal_id
+        """, (user_id, target_hours))
+
+        goal_id = cursor.fetchone()[0]
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return goal_id
+
+    def get_active_goal(self, user_id):
+        """User ka active goal nikalo"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT goal_id, target_hours, created_at
+            FROM goals
+            WHERE user_id = %s AND is_active = TRUE
+            ORDER BY created_at DESC
+            LIMIT 1
+        """, (user_id,))
+
+        result = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        return result
+
+    # ----------------------------------------
+    # STREAK FUNCTIONS
+    # ----------------------------------------
+    def save_checkin(self, user_id, screen_time, goal_met):
+        """Daily check-in save karo"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO streaks (user_id, checkin_date, screen_time, goal_met)
+            VALUES (%s, CURRENT_DATE, %s, %s)
+            ON CONFLICT (user_id, checkin_date)
+            DO UPDATE SET screen_time = %s, goal_met = %s
+        """, (user_id, screen_time, goal_met, screen_time, goal_met))
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+    def get_streak_data(self, user_id):
+        """User ki streak data nikalo"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT checkin_date, screen_time, goal_met
+            FROM streaks
+            WHERE user_id = %s
+            ORDER BY checkin_date DESC
+            LIMIT 30
+        """, (user_id,))
+
+        results = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return results
+
+    def get_current_streak(self, user_id):
+        """Kitne consecutive days goal meet kiya"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT checkin_date, goal_met
+            FROM streaks
+            WHERE user_id = %s
+            ORDER BY checkin_date DESC
+        """, (user_id,))
+
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()
+
+        # Consecutive streak count karo
+        streak = 0
+        from datetime import date, timedelta
+        expected = date.today()
+
+        for row in rows:
+            if row[0] == expected and row[1]:
+                streak += 1
+                expected -= timedelta(days=1)
+            else:
+                break
+
+        return streak
 
 
 # ============================================

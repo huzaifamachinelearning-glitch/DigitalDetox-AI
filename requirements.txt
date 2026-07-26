@@ -1,41 +1,76 @@
-# ============================================
-# PHONE ADDICTION DETECTION - DEPENDENCIES
-# ============================================
+# # ============================================
+# # PHONE ADDICTION DETECTION - DEPENDENCIES
+# # ============================================
 
-# Core ML Libraries
-scikit-learn==1.3.2
-pandas==2.1.4
+# # Core ML Libraries
+# scikit-learn==1.3.2
+# pandas==2.1.4
+# # numpy==1.26.2
+
+# # Flask API
+# Flask==3.0.0
+# flask-cors==4.0.0
+# requests==2.31.0
+
+# # Streamlit UI
+# streamlit==1.29.0
+# plotly==5.18.0
+
+# # LangChain + Gemini
+# google-generativeai==0.3.2
+# langchain==0.1.0
+# langchain-google-genai==0.0.6
+
+# # Visualization
+# matplotlib==3.8.2
+# seaborn==0.13.0
+
+# # Data Profiling (Optional)
+# # ydata-profiling==4.6.4
+
+# # Production Servers
+# gunicorn==21.2.0
+# waitress==2.1.2
+
+# # Utilities
+# python-dotenv==1.0.0
+# Pillow==10.1.0
+
+
 # numpy==1.26.2
+# ydata-profiling==4.12.0
 
-# Flask API
+# ============================================
+# DigitalDetox AI — Dependencies
+# ============================================
+
+# Flask Backend
 Flask==3.0.0
 flask-cors==4.0.0
-requests==2.31.0
 
-# Streamlit UI
-streamlit==1.29.0
-plotly==5.18.0
+# Database
+psycopg2-binary==2.9.9
 
-# LangChain + Gemini
-google-generativeai==0.3.2
-langchain==0.1.0
-langchain-google-genai==0.0.6
-
-# Visualization
+# ML Libraries
+scikit-learn==1.3.2
+pandas==2.1.4
+numpy==1.26.2
 matplotlib==3.8.2
 seaborn==0.13.0
 
-# Data Profiling (Optional)
-# ydata-profiling==4.6.4
-
-# Production Servers
-gunicorn==21.2.0
-waitress==2.1.2
+# AI / LLM
+groq==0.9.0
+langchain==0.2.0
+langchain-groq==0.1.6
+langchain-community==0.2.0
+chromadb==0.5.0
+sentence-transformers==2.7.0
 
 # Utilities
 python-dotenv==1.0.0
+requests==2.31.0
 Pillow==10.1.0
 
-
-numpy==1.26.2
+# Notebook
+jupyter==1.0.0
 ydata-profiling==4.12.0
