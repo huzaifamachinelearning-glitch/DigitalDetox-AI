@@ -1,90 +1,4 @@
-<!-- # 📱 Phone Addiction Detection System
-
-AI-powered system to detect phone addiction levels and generate personalized recovery plans.
-
-![Python](https://img.shields.io/badge/Python-3.9-blue)
-![ML](https://img.shields.io/badge/ML-Scikit--learn-orange)
-![AI](https://img.shields.io/badge/AI-Google%20Gemini-green)
-![License](https://img.shields.io/badge/License-MIT-yellow)
-
-## 🎯 Features
-
-- 🤖 **AI-Powered Detection**: MLP neural network with 87% accuracy
-- 💬 **Intelligent Chatbot**: Conversational AI wellness coach
-- 📊 **Progress Tracking**: Monitor improvement over time
-- 🔐 **Secure Authentication**: User accounts with encrypted passwords
-- 📋 **Personalized Plans**: 7-day recovery plans tailored to you
-- 📈 **Analytics Dashboard**: Visualize your digital wellness journey
-
-## 🚀 Quick Start
-```bash
-# Clone repository
-git clone https://github.com/yourusername/phone-addiction-detector.git
-cd phone-addiction-detector
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Set up API key
-echo 'GEMINI_API_KEY="your_key"' > .streamlit/secrets.toml
-
-# Run application
-streamlit run production_app.py
-```
-
-## 📊 Demo
-
-![Demo GIF](demo.gif)
-
-## 🛠️ Tech Stack
-
-- **Machine Learning**: Scikit-learn (MLP Classifier)
-- **Backend**: Flask REST API
-- **Frontend**: Streamlit
-- **Database**: SQLite
-- **AI**: Google Gemini API
-- **Deployment**: Streamlit Cloud, Render
-
-## 📖 Documentation
-
-- [Setup Guide](SETUP.md)
-- [API Documentation](API_DOCS.md)
-- [Contributing Guidelines](CONTRIBUTING.md)
-
-## 🎓 Key Metrics
-
-- **Dataset**: 20,000 samples
-- **Features**: 35 behavioral metrics
-- **Accuracy**: 87.5%
-- **F1-Score**: 0.86
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
-## 📄 License
-
-This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
-
-## 👨‍💻 Author
-
-**Your Name**
-- GitHub: [MOHAMMAD HUZAIFA](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Email: mohammadhuzaifaansari92@gmail.com
-
-## 🙏 Acknowledgments
-
-- Google Gemini for AI capabilities
-- Scikit-learn for ML framework
-- Streamlit for amazing UI
-
----
-
-⭐ **Star this repo if you find it helpful!** -->
-
-
-# 📱 PhoneGuard AI — Phone Addiction Detection System
+# 🧠 DigitalDetox AI — Phone Addiction Detection System
 
 <div align="center">
 
@@ -93,6 +7,7 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
 ![LangChain](https://img.shields.io/badge/LangChain-RAG-green?style=for-the-badge)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-316192?style=for-the-badge&logo=postgresql)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-MLP-orange?style=for-the-badge&logo=scikit-learn)
+![Groq](https://img.shields.io/badge/Groq-Llama3.3-purple?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 **An end-to-end AI-powered system to detect phone addiction levels and deliver personalized, context-aware recovery coaching.**
@@ -105,14 +20,15 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file.
 
 ## 🎯 Project Overview
 
-PhoneGuard AI is a **production-grade fullstack ML application** that combines a custom-trained neural network with a RAG-based conversational AI coach to help users understand and overcome smartphone addiction.
+DigitalDetox AI is a **production-grade fullstack ML application** that combines a custom-trained neural network with a RAG-based conversational AI coach to help users understand and overcome smartphone addiction.
 
 Unlike simple chatbot wrappers, this system:
-- Trains a **custom MLP classifier** on 20,000 behavioral samples
+- Trains a **custom MLP classifier** on 20,000 behavioral samples with **98.95% accuracy**
 - Uses **Retrieval-Augmented Generation (RAG)** to deliver coaching grounded in each user's actual data
 - Stores and retrieves user history via **ChromaDB vector database**
 - Runs on a **Flask REST API** with a professional HTML/CSS/JS frontend
 - Persists all data in **PostgreSQL** with proper relational schema
+- Tracks user **goals and streaks** for long-term behavioral improvement
 
 ---
 
@@ -124,7 +40,9 @@ Unlike simple chatbot wrappers, this system:
 | 🧠 **RAG AI Coach** | LangChain + ChromaDB retrieves user history before generating responses |
 | 📋 **Personalized Recovery Plans** | 7-day plans generated using user's actual behavioral data |
 | 💬 **Context-aware Chat** | AI remembers previous assessments and references real numbers |
+| 🎯 **Goal Setting & Streaks** | Set daily screen time targets and track consistency |
 | 📊 **Analytics Dashboard** | Track screen time trends and risk distribution over time |
+| 📈 **Progress Tracking** | 30-day activity heatmap with goal vs actual comparison |
 | 🔐 **Secure Authentication** | SHA-256 hashed passwords, Flask session management |
 | 🗄️ **PostgreSQL Backend** | Production-grade relational database with foreign key constraints |
 
@@ -149,7 +67,7 @@ Unlike simple chatbot wrappers, this system:
 - **python-dotenv** — Environment configuration
 
 ### Frontend
-- **HTML5 / CSS3 / JavaScript** — Custom dark theme UI
+- **HTML5 / CSS3 / JavaScript** — Custom dark purple theme UI
 - **Google Fonts (Syne + DM Sans)** — Typography
 - **Chart.js** — Analytics visualizations
 
@@ -173,7 +91,7 @@ Unlike simple chatbot wrappers, this system:
 │  ML Pipeline  │  │         RAG Pipeline              │
 │               │  │                                   │
 │  MLP Model    │  │  User Query                       │
-│  87% accuracy │  │      ↓                            │
+│  98.95% acc   │  │      ↓                            │
 │  35 features  │  │  ChromaDB Similarity Search       │
 │  20K samples  │  │      ↓                            │
 └────────┬──────┘  │  Retrieved User History           │
@@ -187,7 +105,8 @@ Unlike simple chatbot wrappers, this system:
          │
 ┌────────▼──────────────────────────────────────────────┐
 │                   PostgreSQL                           │
-│  users  │  assessments  │  recovery_plans  │  chats   │
+│  users │ assessments │ recovery_plans │ chat_history  │
+│  goals │ streaks │ progress                           │
 └───────────────────────────────────────────────────────┘
 ```
 
@@ -200,9 +119,12 @@ Unlike simple chatbot wrappers, this system:
 | Algorithm | MLP Classifier (Neural Network) |
 | Training Samples | 20,000 (synthetic, balanced) |
 | Features | 35 behavioral metrics |
-| Accuracy | **87.5%** |
-| F1-Score | **0.86** |
-| Optimization | GridSearchCV (5-fold CV) |
+| Train Accuracy | **99.88%** |
+| Test Accuracy | **98.95%** |
+| F1-Score | **0.9895** |
+| Precision | **0.9895** |
+| Recall | **0.9895** |
+| Optimization | GridSearchCV (3-fold CV) |
 | Classes | Low / Moderate / High |
 
 ### Key Features Used
@@ -210,6 +132,7 @@ Unlike simple chatbot wrappers, this system:
 - Gaming usage, night usage patterns
 - Age group, employment status, gender
 - Session duration, sessions per day, device type
+- Productivity, entertainment, communication hours
 
 ---
 
@@ -219,18 +142,19 @@ Unlike simple chatbot wrappers, this system:
 ```
 Python 3.9+
 PostgreSQL 14+
+Groq API Key (free at console.groq.com)
 ```
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/yourusername/phoneguard-ai.git
-cd phoneguard-ai
+git clone https://github.com/huzaifamachinelearning-glitch/DigitalDetox-AI.git
+cd DigitalDetox-AI
 pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment
 ```bash
-# Create .env file
+# Create .env file from example
 cp .env.example .env
 ```
 
@@ -257,7 +181,7 @@ python database.py
 ### 4. Run
 ```bash
 python app.py
-# Open: http://127.0.0.1:5000
+# Opens automatically at: http://127.0.0.1:5000
 ```
 
 ---
@@ -269,8 +193,11 @@ python app.py
 | `POST` | `/api/predict` | Run ML prediction on user data |
 | `POST` | `/generate_plan` | Generate RAG-based 7-day recovery plan |
 | `POST` | `/chat` | Context-aware AI coach chat |
+| `POST` | `/set_goal` | Set daily screen time goal |
+| `POST` | `/checkin` | Daily check-in with actual screen time |
 | `GET` | `/dashboard` | User assessment history |
 | `GET` | `/analytics` | Trend charts and risk distribution |
+| `GET` | `/progress` | Goals, streaks and 30-day heatmap |
 
 ### Example — Prediction Request
 ```json
@@ -308,8 +235,10 @@ POST /api/predict
 users          → user_id, username, password_hash, email, created_at
 assessments    → assessment_id, user_id, prediction, confidence, screen_time, ...
 recovery_plans → plan_id, user_id, assessment_id, plan_text, created_at
-progress       → progress_id, user_id, date, screen_time, goal_achieved
 chat_history   → chat_id, user_id, message, response, timestamp
+goals          → goal_id, user_id, target_hours, created_at, is_active
+streaks        → streak_id, user_id, checkin_date, screen_time, goal_met
+progress       → progress_id, user_id, date, screen_time, goal_achieved
 ```
 
 ---
@@ -317,29 +246,38 @@ chat_history   → chat_id, user_id, message, response, timestamp
 ## 📁 Project Structure
 
 ```
-phoneguard-ai/
-├── app.py                    # Flask server — all routes
-├── database.py               # PostgreSQL handler
-├── rag.py                    # RAG pipeline — LangChain + ChromaDB
-├── .env                      # API keys (not committed)
-├── requirements.txt
+DigitalDetox-AI/
+├── app.py                     # Flask server — all routes
+├── database.py                # PostgreSQL handler
+├── rag.py                     # RAG pipeline — LangChain + ChromaDB
+├── .env                       # API keys (not committed)
+├── .env.example               # Environment template
+├── requirements.txt           # Dependencies
+├── README.md                  # Documentation
+│
 ├── models/
 │   ├── mlp_addiction_classifier.pkl
-│   └── preprocessing_pipeline.pkl
+│   ├── preprocessing_pipeline.pkl
+│   └── model_metadata.json
+│
 ├── templates/
-│   ├── base.html             # Shared layout + sidebar
-│   ├── login.html            # Auth page
-│   ├── dashboard.html        # Overview + history
-│   ├── assessment.html       # ML prediction form
-│   ├── recovery.html         # AI recovery plan
-│   ├── chat.html             # RAG coach chat
-│   └── analytics.html        # Charts + trends
-├── static/
-│   └── (CSS + JS assets)
-├── data/                     # Training dataset
-├── chroma_db/                # Vector database (auto-generated)
-├── Model_training.ipynb      # ML training notebook
-└── ydataprofilling_EDA.ipynb # Exploratory data analysis
+│   ├── base.html              # Shared layout + sidebar
+│   ├── login.html             # Auth page
+│   ├── dashboard.html         # Overview + history
+│   ├── assessment.html        # ML prediction form
+│   ├── recovery.html          # AI recovery plan
+│   ├── chat.html              # RAG coach chat
+│   ├── analytics.html         # Charts + trends
+│   └── progress.html          # Goals + streaks + heatmap
+│
+├── static/                    # CSS/JS assets
+├── data/                      # Training dataset
+├── chroma_db/                 # Vector database (auto-generated)
+├── reports/                   # Confusion matrix + evaluation
+│
+├── Model_training.ipynb       # ML training notebook
+├── Dataset.ipynb              # Dataset creation
+└── ydataprofilling_EDA.ipynb  # Exploratory data analysis
 ```
 
 ---
@@ -358,13 +296,16 @@ Migrated from file-based SQLite to PostgreSQL with proper foreign key constraint
 ### 4. Streamlit → Flask Migration
 Rebuilt the entire frontend from Streamlit to a custom Flask + HTML/CSS/JS stack — separating concerns between API layer and presentation layer.
 
+### 5. Goal Setting & Streak System
+Users can set daily screen time targets. Each daily check-in is tracked, and consecutive goal-met days build a streak — driving long-term behavioral change through gamification.
+
 ---
 
 ## 👨‍💻 Author
 
 **Mohammad Huzaifa**
-- GitHub: [github.com/yourusername](https://github.com/yourusername)
-- LinkedIn: [linkedin.com/in/yourprofile](https://linkedin.com/in/yourprofile)
+- GitHub: [huzaifamachinelearning-glitch](https://github.com/huzaifamachinelearning-glitch)
+- Email: mohammadhuzaifaansari92@gmail.com
 
 ---
 
